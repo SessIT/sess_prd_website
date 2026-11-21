@@ -163,10 +163,12 @@ const Footer = () => {
     { path: '/',          label: 'Home' },
     { path: '/about',     label: 'About' },
     { path: '/products',  label: 'Products' },
+    { path: '/new-release', label: 'New Release' },
     { path: '/services',  label: 'Services' },
     { path: '/gallery',   label: 'Gallery' },
     { path: '/career',    label: 'Career' },
     { path: '/news',      label: 'News and Events' },
+    { path: '/blog',      label: 'Blog' },
     { path: '/brochure',  label: 'Company Brochure' },
     { path: '/contact',   label: 'Contact Us' },
     { path: '/sitemap',   label: 'Sitemap' },
@@ -260,7 +262,7 @@ const Footer = () => {
                 >
                   Door No 2/298, ANE Garden, Perumal kovil Street,
                   Srinivasapuram, Paraniputhur post, Iyyappanthangal,
-                  Chennai — 600 122.
+                  Chennai — 600 056.
                 </motion.p>
 
                 <motion.p

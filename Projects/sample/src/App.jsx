@@ -11,12 +11,14 @@ import Header from './framework/Header';
 // Common Components
 import EnquiryButtons from './framework/EnquiryButtons';
 import SeoManager from './seo/SeoManager';
+import { BLOG_INDEX } from './data/blogIndex';
 
 // Below-the-fold / deferred chrome — kept out of the main bundle so the
 // first paint (and the homepage hero) doesn't wait on them.
 const Footer = lazy(() => import('./framework/Footer'));
 const ScrollToTop = lazy(() => import('./framework/ScrollToTop'));
 const PopupManager = lazy(() => import('./framework/Popmng'));
+const WhatsAppWidget = lazy(() => import('./framework/WhatsAppWidget'));
 
 // Page Components (lazy-loaded for route-level code splitting)
 const HomePage = lazy(() => import('./pages/Home'));
@@ -46,6 +48,10 @@ const TabletopTestChamber = lazy(() => import('./pages/products/Tabletopchamber'
 const WalkInChamber = lazy(() => import('./pages/products/WalkInChamber'));
 const DustChamber = lazy(() => import('./pages/products/DustChamber'));
 const TensileChamber = lazy(() => import('./pages/products/TensileChamber'));
+const NewReleasesPage = lazy(() => import('./pages/NewReleases'));
+const NewReleaseDetail = lazy(() => import('./pages/NewReleaseDetail'));
+const BlogPage = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
 const SitemapPage = lazy(() => import('./pages/Sitemap'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsConditions = lazy(() => import('./pages/TermsConditions'));
@@ -139,6 +145,17 @@ function AppContent() {
               <Route path="/walk-in-chamber" element={<WalkInChamber />} />
               <Route path="/dust-chamber" element={<DustChamber />} />
               <Route path="/tensile-chamber" element={<TensileChamber />} />
+              {/* New Release — listing + one "launch" template per chamber
+                  (content: src/data/newReleases.js). Each chamber gets an
+                  explicit route so the build prerenders its SEO head. */}
+              <Route path="/new-release" element={<NewReleasesPage />} />
+              <Route path="/new-release/natural-convection-test-chamber" element={<NewReleaseDetail slug="natural-convection-test-chamber" />} />
+              <Route path="/new-release/insulator-test-chamber" element={<NewReleaseDetail slug="insulator-test-chamber" />} />
+              <Route path="/blog" element={<BlogPage />} />
+              {/* One route per article (src/data/blogIndex.js) */}
+              {BLOG_INDEX.map((p) => (
+                <Route key={p.slug} path={p.path} element={<BlogPost slug={p.slug} />} />
+              ))}
               <Route path="/sitemap" element={<SitemapPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-and-conditions" element={<TermsConditions />} />
@@ -169,9 +186,10 @@ function AppContent() {
               <Footer />
               <ScrollToTop />
               <PopupManager />
+              {/* On every page (T08) — was Home-only. */}
+              <WhatsAppWidget />
             </Suspense>
           )}
-          {/* <WhatsAppWidget /> */}
         </div>
     </LazyMotion>
   );

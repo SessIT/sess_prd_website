@@ -9,10 +9,21 @@ import {
 } from "react-icons/fa";
 import { useTheme } from "../context/ThemeContext";
 import { openEnquiry, openSearch } from "./openEnquiry";
+import { NEW_RELEASE_INDEX } from "../data/newReleaseIndex";
 import Logo from "../assets/SESS_logo_Common.webp";
 import LogoWhite from "../assets/SESS_logowhite_Common.webp";
 import LogoSm from "../assets/SESS_logo_Common_small.webp";
 import LogoWhiteSm from "../assets/SESS_logowhite_Common_small.webp";
+
+// Small "New" pill next to a menu label (e.g. New Release)
+const NavBadge = ({ text }) => (
+  <span
+    className="rounded-full px-1.5 py-px text-[9px] font-bold uppercase leading-4 tracking-wider"
+    style={{ background: "var(--gradient-brand)", color: "#fff" }}
+  >
+    {text}
+  </span>
+);
 
 const Header = () => {
   const [isOpen, setIsOpen]               = useState(false);
@@ -90,6 +101,16 @@ const Header = () => {
       ],
     },
     {
+      // Menu entries come from src/data/newReleaseIndex.js
+      label: "New Release",
+      badge: "New",
+      dropdown: true,
+      items: [
+        ...NEW_RELEASE_INDEX.map((r) => ({ path: r.path, label: r.navLabel })),
+        { path: "/new-release", label: "View all new releases →" },
+      ],
+    },
+    {
       label: "Services",
       dropdown: true,
       items: [
@@ -107,6 +128,7 @@ const Header = () => {
         { path: "/career",  label: "Career" },
         { path: "/gallery", label: "Gallery" },
         { path: "/news",    label: "News and Events" },
+        { path: "/blog",    label: "Blog" },
       ],
     },
     { path: "/contact", label: "Contact Us" },
@@ -328,7 +350,7 @@ const Header = () => {
                 >
                   {item.path ? (
                     <Link to={item.path}
-                      className="px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-300 block"
+                      className="px-2.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium xl:whitespace-nowrap rounded-lg transition-colors duration-300 block"
                       style={{
                         // Active link: darker teal in light mode for WCAG AA contrast on white
                         color: location.pathname === item.path
@@ -343,7 +365,7 @@ const Header = () => {
                     </Link>
                   ) : (
                     <button
-                      className="px-4 py-2 text-sm font-medium flex items-center gap-1 rounded-lg transition-colors duration-300"
+                      className="px-2.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium xl:whitespace-nowrap flex items-center gap-1 rounded-lg transition-colors duration-300"
                       style={{
                         color: isDark ? "var(--text-body)" : "var(--color-neutral-700)",
                         fontFamily: "var(--font-body)",
@@ -353,6 +375,7 @@ const Header = () => {
                       onMouseLeave={e => { e.currentTarget.style.color = isDark ? "var(--text-body)" : "var(--color-neutral-700)"; e.currentTarget.style.background = "transparent"; }}
                     >
                       {item.label}
+                      {item.badge && <NavBadge text={item.badge} />}
                       <FaChevronDown style={{ fontSize: "10px" }} />
                     </button>
                   )}
@@ -583,7 +606,7 @@ const Header = () => {
                                 className="w-full flex items-center justify-between py-3 text-lg font-medium transition-colors"
                                 style={{ color: isDark ? "var(--text-heading)" : "var(--color-neutral-800)", fontFamily: "var(--font-body)" }}
                               >
-                                <span>{item.label}</span>
+                                <span className="flex items-center gap-2">{item.label}{item.badge && <NavBadge text={item.badge} />}</span>
                                 <motion.div
                                   animate={{ rotate: activeDropdown === index ? 180 : 0 }}
                                   transition={{ duration: 0.2 }}

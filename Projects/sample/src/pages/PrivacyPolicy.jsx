@@ -10,7 +10,7 @@ const SECTIONS = [
   {
     title: '1. Who We Are',
     body: [
-      `Sri Easwari Scientific Solution Pvt Ltd ("SESS", "we", "us") is a manufacturer of environmental test chambers and laboratory equipment, located at Door No 2/298, ANE Garden, Perumal Kovil Street, Srinivasapuram, Paraniputhur Post, Iyyappanthangal, Chennai — 600 122, India.`,
+      `Sri Easwari Scientific Solution Pvt Ltd ("SESS", "we", "us") is a manufacturer of environmental test chambers and laboratory equipment, located at Door No 2/298, ANE Garden, Perumal Kovil Street, Srinivasapuram, Paraniputhur Post, Iyyappanthangal, Chennai — 600 056, India.`,
       `This Privacy Policy explains what information we collect through this website, how we use it, and the choices you have.`,
     ],
   },
@@ -78,7 +78,7 @@ const SECTIONS = [
   {
     title: '11. Contact Us',
     body: [
-      `For any privacy-related questions or requests: Sri Easwari Scientific Solution Pvt Ltd, Iyyappanthangal, Chennai — 600 122. Email: easwari.kjsb@gmail.com · Phone: +91 75488 73688.`,
+      `For any privacy-related questions or requests: Sri Easwari Scientific Solution Pvt Ltd, Iyyappanthangal, Chennai — 600 056. Email: easwari.kjsb@gmail.com · Phone: +91 75488 73688.`,
     ],
   },
 ];

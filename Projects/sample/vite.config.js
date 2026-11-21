@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { SEO_CONFIG, BASE_URL, ORGANIZATION, resolveSeo } from './src/seo/seoConfig.js'
 
 // ─────────────────────────────────────────────────────────
@@ -178,17 +179,68 @@ function preloadTags(bundle, modulePath, entryFiles) {
 // sitemap.xml is generated from SEO_CONFIG so it never drifts from the routes.
 function sitemapPriority(route) {
   if (route === '/') return ['1.0', 'weekly']
-  if (route === '/products' || SEO_CONFIG[route].product) return ['0.9', 'monthly']
+  if (route === '/products' || SEO_CONFIG[route].product || route.startsWith('/new-release')) return ['0.9', 'monthly']
   if (['/about', '/services', '/contact'].includes(route)) return ['0.8', 'monthly']
+  if (route === '/blog') return ['0.7', 'weekly']
+  if (route.startsWith('/blog/')) return ['0.6', 'yearly']
   if (['/sitemap', '/privacy-policy', '/terms-and-conditions'].includes(route)) return ['0.3', 'yearly']
   return ['0.6', 'monthly']
 }
 
+// <lastmod> = when the page's source file really last changed (T18), not the
+// build date: stamping every URL with "today" on each deploy teaches Google to
+// ignore lastmod. Route → page file is read from App.jsx's lazy imports.
+// Date source: last git commit of the file; a file with uncommitted edits (or
+// not in git yet) uses its modified time. No usable date → lastmod omitted.
+function routeSourceFiles() {
+  const app = fs.readFileSync(path.resolve('src/App.jsx'), 'utf8')
+  const imports = {}
+  for (const m of app.matchAll(/const (\w+) = lazy\(\(\) => import\(['"](.+?)['"]\)\)/g)) imports[m[1]] = m[2]
+  const resolve = (spec) => {
+    const base = path.resolve('src', spec)
+    return ['', '.jsx', '.js'].map((ext) => base + ext).find((f) => fs.existsSync(f) && fs.statSync(f).isFile())
+  }
+  const files = {}
+  for (const m of app.matchAll(/<Route\s+path=['"]([^'"]+)['"]\s+element=\{<(\w+)/g)) {
+    const file = imports[m[2]] && resolve(imports[m[2]])
+    if (!file) continue
+    files[m[1]] = [file]
+    // detail pages render from shared data files
+    if (m[2] === 'NewReleaseDetail' || m[2] === 'NewReleasesPage') files[m[1]].push(path.resolve('src/data/newReleases.js'))
+  }
+  return files
+}
+
+function fileDate(file) {
+  try {
+    const rel = path.relative(process.cwd(), file)
+    const dirty = execFileSync('git', ['status', '--porcelain', '--', rel], { encoding: 'utf8' }).trim()
+    if (!dirty) {
+      const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', rel], { encoding: 'utf8' }).trim()
+      if (d) return d
+    }
+  } catch {
+    // no git (e.g. building from a zip) → fall back to mtime
+  }
+  try {
+    return fs.statSync(file).mtime.toISOString().slice(0, 10)
+  } catch {
+    return null
+  }
+}
+
 function buildSitemap() {
-  const today = new Date().toISOString().slice(0, 10)
+  const sources = routeSourceFiles()
   const urls = Object.keys(SEO_CONFIG).map((route) => {
     const [priority, freq] = sitemapPriority(route)
-    return `  <url><loc>${BASE_URL}${route}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`
+    const seo = SEO_CONFIG[route]
+    // Articles: their own publish/update date. Blog list: the newest article.
+    const articleDates = route === '/blog'
+      ? Object.values(SEO_CONFIG).filter((s) => s.article).map((s) => s.article.dateModified)
+      : seo.article ? [seo.article.dateModified] : null
+    const dates = (articleDates || (sources[route] || []).map(fileDate)).filter(Boolean).sort()
+    const lastmod = dates.length ? `<lastmod>${dates[dates.length - 1]}</lastmod>` : ''
+    return `  <url><loc>${BASE_URL}${route}</loc>${lastmod}<changefreq>${freq}</changefreq><priority>${priority}</priority></url>`
   })
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
@@ -251,6 +303,8 @@ function seoPrerender() {
         // request cost a full round trip before first paint on mobile.
         out = out.replace(/<link rel="stylesheet"(?: crossorigin)? href="\/(assets\/[^"]+\.css)"\s*\/?>/g, (tag, f) =>
           bundle[f]?.source ? `<style data-href="/${f}">${String(bundle[f].source).replace(/<\/style/gi, '<\\/style')}</style>` : tag)
+        // Nested routes (/new-release/<slug>) are written into sub-folders
+        fs.mkdirSync(path.dirname(path.join(outDir, file)), { recursive: true })
         writeFileRetry(path.join(outDir, file), out)
       }
 

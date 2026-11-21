@@ -6,6 +6,8 @@ import emailjs from '@emailjs/browser';
 import { useTheme } from '../context/ThemeContext';
 import { COMPANY_BROCHURE } from '../data/productBrochures';
 import { ReCaptcha, RECAPTCHA_ENABLED, captchaParams, CAPTCHA_REQUIRED_MESSAGE } from './ReCaptcha';
+import { submitLead } from './submitLead';
+import { trackEvent } from './analytics';
 
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -38,7 +40,15 @@ async function resolvePdfUrl(brochure) {
 
 /* Same-origin download via a temporary <a download> — not subject to popup
    blockers, so it is safe to call after the async HEAD check above. */
+function trackBrochure(url, brochure) {
+  trackEvent('brochure_download', {
+    brochure: brochure.product,
+    file_name: decodeURIComponent(url.split('/').pop().split('?')[0]),
+  });
+}
+
 function downloadPdf(url, brochure) {
+  trackBrochure(url, brochure);
   const a = document.createElement('a');
   a.href = url;
   a.download = `SESS-${brochure.title.replace(/[^A-Za-z0-9]+/g, '-')}.pdf`;
@@ -113,7 +123,10 @@ const BrochureModal = ({ isOpen, onClose, brochure = COMPANY_BROCHURE }) => {
     return Object.keys(next).length === 0;
   };
 
-  const openPdf = () => window.open(pdfUrl, '_blank', 'noopener');
+  const openPdf = () => {
+    trackBrochure(pdfUrl, brochure);
+    window.open(pdfUrl, '_blank', 'noopener');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -121,24 +134,35 @@ const BrochureModal = ({ isOpen, onClose, brochure = COMPANY_BROCHURE }) => {
     if (RECAPTCHA_ENABLED && !captchaToken) { alert(CAPTCHA_REQUIRED_MESSAGE); return; }
     setStatus('submitting');
     try {
-      if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-        throw new Error('EmailJS environment variables are missing');
-      }
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          company: form.company || 'Not specified',
-          message: `📄 ${brochure.title} download request from the website (lead-capture form).`,
-          interested_in: brochure.product,
-          products: `Brochure Download — ${brochure.product}`,
-          ...captchaParams(captchaToken),
-        },
-        EMAILJS_PUBLIC_KEY
-      );
+      const message = `📄 ${brochure.title} download request from the website (lead-capture form).`;
+      // Email + Google Sheet row; succeeds if either works (T03).
+      await submitLead('Brochure', () => {
+        if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+          throw new Error('EmailJS environment variables are missing');
+        }
+        return emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          {
+            name: form.name,
+            email: form.email,
+            phone: form.phone,
+            company: form.company || 'Not specified',
+            message,
+            interested_in: brochure.product,
+            products: `Brochure Download — ${brochure.product}`,
+            ...captchaParams(captchaToken),
+          },
+          EMAILJS_PUBLIC_KEY
+        );
+      }, {
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        company: form.company,
+        products: brochure.product,
+        message,
+      });
       captchaRef.current?.reset();
       setStatus('success');
       setTimeout(openPdf, 700);

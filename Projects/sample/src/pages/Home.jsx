@@ -17,7 +17,6 @@ const sectionLoaders = {
   ClientsSection: () => import('../framework/ClientsSection'),
   NewsSection: () => import('../framework/NewsSection'),
   Social: () => import('../framework/SocialMedia'),
-  WhatsAppWidget: () => import('../framework/WhatsAppWidget'),
 };
 const AboutSection = lazy(sectionLoaders.AboutSection);
 const OtherDept = lazy(sectionLoaders.OtherDept);
@@ -28,7 +27,6 @@ const TestimonialsSection = lazy(sectionLoaders.TestimonialsSection);
 const ClientsSection = lazy(sectionLoaders.ClientsSection);
 const NewsSection = lazy(sectionLoaders.NewsSection);
 const Social = lazy(sectionLoaders.Social);
-const WhatsAppWidget = lazy(sectionLoaders.WhatsAppWidget);
 // import VideoTest from "../component/VideoTest"; // Video section hidden — re-enable here when needed
 
 const HomePage = () => {
@@ -123,9 +121,6 @@ const HomePage = () => {
       ) : (
         <div ref={sectionsRef} style={{ minHeight: '100vh' }} aria-busy="true" />
       )}
-      <Suspense fallback={null}>
-        <WhatsAppWidget />
-      </Suspense>
       {/* <VideoTest /> — video section hidden; re-enable above when needed */}
       {/* <CTASection /> */}
     </div>

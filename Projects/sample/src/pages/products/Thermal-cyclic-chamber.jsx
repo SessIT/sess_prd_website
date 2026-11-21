@@ -24,6 +24,7 @@ import prd9 from '../../assets/product/SESS_controllertrendgraph_ProductPages.we
 import prd10 from '../../assets/product/SESS_controllerdatalog_ProductPages.webp'
 import ChamberModelSelection from "../../assets/product/SESS_chambermodelselection_Common.webp";
 import thermalbg from '../../assets/product/SESS_thermalcyclicchamberbackground_ThermalCyclicChamberPage.webp';
+import { CONTROLLER_SCREEN_ALTS } from '../../data/controllerScreens';
 // Product Data
 const ThermalCyclicChamber = {
   id: 'thermal-cyclic-test-chamber',
@@ -940,7 +941,7 @@ function AutoPlayCarousel({ images, titles }) {
       <motion.img
         key={activeIndex}
         src={images[activeIndex]}
-        alt="Controller Preview"
+        alt={CONTROLLER_SCREEN_ALTS[activeIndex] || "SESS controller screen"}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.08 }}

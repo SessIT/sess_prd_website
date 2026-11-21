@@ -6,7 +6,9 @@ const WhatsAppWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 left-6 z-[99999] flex flex-col items-start gap-2">
+    // z-50 = same layer as the other floating buttons, so the Enquiry /
+    // Brochure / Search popups (z 100–400) cover it instead of the reverse.
+    <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start gap-2">
       
       {/* ✅ Chat Box */}
       {isOpen && (
@@ -15,7 +17,7 @@ const WhatsAppWidget = () => {
           {/* Header */}
           <div className="flex items-center justify-between bg-[#222733] text-white p-3">
             <div className="flex items-center gap-2">
-              <img src={logo} alt="logo" className="w-8 h-8 rounded-full" />
+              <img src={logo} alt="SESS logo" className="w-8 h-8 rounded-full" />
               <div>
                 <div className="text-sm font-semibold">
                   Sri Easwari Scientific Solution Pvt Ltd
@@ -65,7 +67,7 @@ const WhatsAppWidget = () => {
       >
         <img
           src={icon}
-          alt="WhatsApp"
+          alt="Chat with SESS on WhatsApp"
           className="w-12 h-12 object-contain"
         />
       </button>

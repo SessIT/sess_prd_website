@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaCube, FaTools, FaBuilding, FaFileAlt, FaHome, FaArrowRight, FaSitemap } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
+import { NEW_RELEASE_INDEX } from '../data/newReleaseIndex';
+import { BLOG_INDEX } from '../data/blogIndex';
 
 const SECTIONS = [
   {
@@ -38,6 +40,15 @@ const SECTIONS = [
     ],
   },
   {
+    title: 'New Release',
+    icon: <FaCube />,
+    accent: '#00b3b3',
+    links: [
+      { label: 'All new releases', path: '/new-release' },
+      ...NEW_RELEASE_INDEX.map((r) => ({ label: r.name, path: r.path })),
+    ],
+  },
+  {
     title: 'Services',
     icon: <FaTools />,
     accent: '#0ea5e9',
@@ -57,6 +68,15 @@ const SECTIONS = [
       { label: 'Career', path: '/career' },
       { label: 'News and Events', path: '/news' },
       { label: 'Company Brochure', path: '/brochure' },
+    ],
+  },
+  {
+    title: 'Blog',
+    icon: <FaBuilding />,
+    accent: '#0ea5e9',
+    links: [
+      { label: 'All articles', path: '/blog' },
+      ...BLOG_INDEX.map((p) => ({ label: p.title, path: p.path })),
     ],
   },
   {

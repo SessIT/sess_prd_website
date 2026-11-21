@@ -5,6 +5,8 @@
 //
 // Title target: 50-60 chars. Description target: 140-160 chars.
 // Keywords: 6-10 phrases people actually search, most important first.
+import { BLOG_INDEX } from '../data/blogIndex.js';
+
 const SITE = 'SESS';
 const COMPANY = 'Sri Easwari Scientific Solution Pvt Ltd';
 const BASE_URL = 'https://www.sess.co.in';
@@ -13,9 +15,11 @@ const DEFAULT_IMAGE = '/images/og/sess-default.jpg';
 export { BASE_URL, COMPANY };
 
 // Site-wide organisation details — used for JSON-LD structured data.
+// Also typed LocalBusiness (T17) so Google can show the office, hours and map
+// for local searches like "test chamber manufacturer Chennai".
 export const ORGANIZATION = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': ['Organization', 'LocalBusiness'],
   '@id': `${BASE_URL}/#organization`,
   name: COMPANY,
   alternateName: 'SESS',
@@ -32,9 +36,22 @@ export const ORGANIZATION = {
     streetAddress: 'Door No 2/298, ANE Garden, Perumal Kovil Street, Srinivasapuram, Paraniputhur Post, Iyyappanthangal',
     addressLocality: 'Chennai',
     addressRegion: 'Tamil Nadu',
-    postalCode: '600122',
+    postalCode: '600056',
     addressCountry: 'IN',
   },
+  // Pin of the Google Maps listing (same place as the Contact page map).
+  geo: { '@type': 'GeoCoordinates', latitude: 13.0332, longitude: 80.1318 },
+  hasMap: 'https://www.google.com/maps?cid=16883495622248048412',
+  // Office hours shown on the Contact page.
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '09:30',
+      closes: '18:30',
+    },
+  ],
+  areaServed: 'IN',
   contactPoint: [
     {
       '@type': 'ContactPoint',
@@ -308,6 +325,63 @@ export const SEO_CONFIG = {
       'tensile test chamber, UTM environmental chamber, UTM temperature chamber, high low temperature tensile testing, material testing chamber',
     ...product('Tensile Test Chamber', 'tensile-chamber'),
   },
+  // New Release (content: src/data/newReleases.js; menu: src/data/newReleaseIndex.js)
+  '/new-release': {
+    name: 'New Release',
+    h1: 'New Release – Latest Test Chamber Launches from SESS',
+    title: `New Release – Latest Test Chamber Launches | ${SITE}`,
+    description:
+      'Latest SESS chamber launches: a 61 m³ walk-in natural-convection chamber for electronics and a multi-stress walk-in insulator test chamber.',
+    keywords:
+      'new test chamber, new release, walk-in test chamber, natural convection chamber, insulator test chamber, custom environmental chamber, SESS',
+    image: '/images/og/insulator-test-chamber.jpg',
+  },
+  '/new-release/natural-convection-test-chamber': {
+    name: 'Natural Convection Test Chamber',
+    parent: { name: 'New Release', path: '/new-release' },
+    h1: 'Walk-in Natural Convection Test Chamber for Electronics',
+    title: `Walk-in Natural Convection Test Chamber | ${SITE}`,
+    description:
+      'New: walk-in natural-convection chamber (about 61 m³) for still-air thermal testing of EV converters, power supplies, PCBs and controllers.',
+    keywords:
+      'natural convection test chamber, still air test chamber, walk-in thermal chamber, electronics thermal testing, EV DC-DC converter thermal test, power supply temperature rise test',
+    image: '/images/og/natural-convection-test-chamber.jpg',
+  },
+  '/new-release/insulator-test-chamber': {
+    name: 'Insulator Test Chamber',
+    parent: { name: 'New Release', path: '/new-release' },
+    h1: 'Walk-in Insulator Test Chamber – Climate, Solar, Rain & Salt Spray',
+    title: `Insulator Test Chamber – Multi-Stress Walk-in | ${SITE}`,
+    description:
+      'New: walk-in chamber for polymeric insulators — climate, solar, rain and salt spray with HV leakage-current monitoring up to 50 kV.',
+    keywords:
+      'insulator test chamber, polymeric insulator testing, multi-stress test chamber, IEC TR 62730, tracking and erosion test, salt fog insulator test, leakage current monitoring',
+    image: '/images/og/insulator-test-chamber.jpg',
+  },
+  // Blog (T12) — list + one entry per article from src/data/blogIndex.js
+  '/blog': {
+    name: 'Blog',
+    h1: 'Test Chamber Insights – SESS Blog',
+    title: `Test Chamber Blog – Maintenance, Safety & Service | ${SITE}`,
+    description:
+      'Practical guides on operating, maintaining and servicing environmental test chambers, plus project news from the SESS engineering team in Chennai.',
+    keywords:
+      'test chamber blog, test chamber maintenance, climatic chamber service, test chamber safety, environmental testing guide, SESS blog',
+  },
+  ...Object.fromEntries(
+    BLOG_INDEX.map((p) => [
+      p.path,
+      {
+        name: p.title,
+        parent: { name: 'Blog', path: '/blog' },
+        h1: p.title,
+        title: p.seoTitle,
+        description: p.description,
+        keywords: p.keywords,
+        article: { headline: p.title, datePublished: p.datePublished, dateModified: p.dateModified || p.datePublished },
+      },
+    ])
+  ),
   '/sitemap': {
     name: 'Sitemap',
     title: `Sitemap | ${SITE}`,
@@ -357,10 +431,26 @@ export function resolveSeo(pathname) {
   if (known && pathname !== '/') {
     const crumbs = [{ name: 'Home', url: `${BASE_URL}/` }];
     if (seo.product) crumbs.push({ name: 'Products', url: `${BASE_URL}/products` });
+    if (seo.parent) crumbs.push({ name: seo.parent.name, url: `${BASE_URL}${seo.parent.path}` });
     crumbs.push({ name: seo.name, url });
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+    });
+  }
+  if (known && seo.article) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      mainEntityOfPage: url,
+      headline: seo.article.headline,
+      description: seo.description,
+      image,
+      datePublished: seo.article.datePublished,
+      dateModified: seo.article.dateModified,
+      inLanguage: 'en-IN',
+      author: { '@id': ORGANIZATION['@id'] },
+      publisher: { '@id': ORGANIZATION['@id'] },
     });
   }
   const jsonLd = {

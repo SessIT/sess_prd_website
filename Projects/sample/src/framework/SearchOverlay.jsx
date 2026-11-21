@@ -4,9 +4,14 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { FaSearch, FaTimes, FaArrowRight, FaCube, FaTools, FaBuilding, FaFileAlt } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
+import { NEW_RELEASE_INDEX } from '../data/newReleaseIndex';
+import { BLOG_INDEX } from '../data/blogIndex';
 
 /* ── Searchable site index ─────────────────────────────── */
 const SEARCH_INDEX = [
+  // New Release (from src/data/newReleaseIndex.js)
+  { title: 'New Release', path: '/new-release', group: 'Products', keywords: 'new release launch latest new chamber' },
+  ...NEW_RELEASE_INDEX.map((r) => ({ title: r.name, path: r.path, group: 'Products', keywords: r.keywords })),
   // Products
   { title: 'Climatic Test Chamber', path: '/climatic-test-chamber', group: 'Products', keywords: 'temperature humidity environmental stability climate' },
   { title: 'Battery Test Chamber', path: '/battery-test-chamber', group: 'Products', keywords: 'ev lithium cell battery safety testing' },
@@ -32,7 +37,9 @@ const SEARCH_INDEX = [
   { title: 'About Us', path: '/about', group: 'Company', keywords: 'company sess sri easwari scientific solution history' },
   { title: 'Career', path: '/career', group: 'Company', keywords: 'jobs hiring vacancy apply work' },
   { title: 'Gallery', path: '/gallery', group: 'Company', keywords: 'photos images factory machines' },
-  { title: 'News and Events', path: '/news', group: 'Company', keywords: 'blog updates expo events' },
+  { title: 'News and Events', path: '/news', group: 'Company', keywords: 'updates expo events' },
+  { title: 'Blog', path: '/blog', group: 'Resources', keywords: 'blog articles guides tips maintenance safety service' },
+  ...BLOG_INDEX.map((p) => ({ title: p.title, path: p.path, group: 'Resources', keywords: `blog article ${p.category} ${p.keywords.replace(/,/g, ' ')}` })),
   { title: 'Contact Us', path: '/contact', group: 'Company', keywords: 'phone email address enquiry reach quote' },
   // Resources
   { title: 'Company Brochure', path: '/brochure', group: 'Resources', keywords: 'pdf profile download flipbook catalogue' },

@@ -15,6 +15,42 @@ import {
   BadgeCheck,
   FileText
 } from "lucide-react";
+import { ReCaptcha, RECAPTCHA_ENABLED, CAPTCHA_REQUIRED_MESSAGE } from "../framework/ReCaptcha";
+import { trackEvent } from "../framework/analytics";
+
+// Google Apps Script web app that saves applications to a Google Sheet,
+// stores the resume in Drive and emails HR (see google-apps-script/careers).
+const CAREERS_SCRIPT_URL = import.meta.env.VITE_CAREERS_SCRIPT_URL;
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const RESUME_TYPES = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+const GENERAL_POSITION = "General application";
+const FALLBACK_MESSAGE = "Please email your resume to admin@sess.co.in or call +91 75488 70106.";
+
+const EMPTY_FORM = {
+  position: "",
+  name: "",
+  email: "",
+  phone: "",
+  qualification: "",
+  file: null,
+  website: "", // honeypot — hidden from people, bots fill it
+};
+
+// Browsers sometimes report an empty or generic MIME type for .doc/.docx,
+// so trust the extension and send the matching type.
+const resumeType = (file) => RESUME_TYPES[file?.name.split(".").pop().toLowerCase()] || null;
+
+const readAsBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 const jobs = [
   {
@@ -27,7 +63,7 @@ const jobs = [
     description: "Seeking a detail-oriented Accounts Executive to manage day-to-day financial transactions, maintain the general ledger, and ensure compliance with tax regulations (GST/TDS). You will be responsible for preparing financial statements and reconciling bank statements.",
     location: `Sri Easwari Scientific Solution Pvt Ltd (SESS – Group Of company)
 Door No 2/2 98, ANE Garden, Perumal kovil Street, Srinivasapuram,
-Paraniputhur post, Iyyappanthangal, Chennai - 600 122.
+Paraniputhur post, Iyyappanthangal, Chennai - 600 056.
 Mob :- +91 87544 50625 Email:- info@sess.co.in`,
   },
   {
@@ -105,16 +141,14 @@ const Particle = ({ x, y, size, delay, color }) => (
 
 export default function CareerPage() {
   const [activeJob, setActiveJob] = useState(jobs[0].id);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    qualification: "",
-    file: null,
-  });
+  const [form, setForm] = useState({ ...EMPTY_FORM, position: jobs[0].title });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const heroRef = useRef(null);
   
@@ -139,7 +173,13 @@ export default function CareerPage() {
     ];
 
   const toggleJob = (id) => {
-    setActiveJob(activeJob === id ? null : id);
+    const opening = activeJob !== id;
+    setActiveJob(opening ? id : null);
+    // Opening a role pre-selects it in the application form
+    if (opening) {
+      const job = jobs.find((j) => j.id === id);
+      if (job) setForm((f) => ({ ...f, position: job.title }));
+    }
   };
 
   const handleChange = (e) => {
@@ -163,26 +203,64 @@ export default function CareerPage() {
       newErrors.phone = "Valid phone number is required";
     if (!form.qualification.trim())
       newErrors.qualification = "Qualification is required";
+    if (!form.file) newErrors.file = "Please attach your resume";
+    else if (!resumeType(form.file)) newErrors.file = "Resume must be a PDF, DOC or DOCX file";
+    else if (form.file.size > MAX_RESUME_BYTES) newErrors.file = "Resume must be 5 MB or smaller";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validate()) {
-      setIsSubmitting(true);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setIsSubmitting(false);
-      setSubmitSuccess(true);
-      setForm({
-        name: "",
-        email: "",
-        phone: "",
-        qualification: "",
-        file: null,
+    setSubmitError("");
+    if (!validate()) return;
+    if (!CAREERS_SCRIPT_URL) {
+      setSubmitError(`Online applications are not available right now. ${FALLBACK_MESSAGE}`);
+      return;
+    }
+    if (RECAPTCHA_ENABLED && !captchaToken) {
+      setSubmitError(CAPTCHA_REQUIRED_MESSAGE);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        position: form.position || GENERAL_POSITION,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        qualification: form.qualification.trim(),
+        website: form.website,
+        recaptchaToken: captchaToken,
+        resume: { type: resumeType(form.file), base64: await readAsBase64(form.file) },
+      };
+      // text/plain body = a "simple" request, so the browser doesn't send a
+      // CORS preflight (Apps Script can't answer one).
+      const res = await fetch(CAREERS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
       });
-      setTimeout(() => setSubmitSuccess(false), 4000);
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.ok) throw new Error(result.error || `HTTP ${res.status}`);
+
+      trackEvent("job_application", { position: payload.position });
+      setSubmitSuccess(true);
+      setForm({ ...EMPTY_FORM, position: form.position });
+      setErrors({});
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setTimeout(() => setSubmitSuccess(false), 6000);
+    } catch (err) {
+      console.error("Career application failed:", err);
+      const known = err.message && !err.message.startsWith("HTTP") && err.message !== "Failed to fetch" && err.message !== "Could not save application";
+      setSubmitError(known ? err.message : `Sorry, your application could not be sent. ${FALLBACK_MESSAGE}`);
+    } finally {
+      setIsSubmitting(false);
+      if (RECAPTCHA_ENABLED) {
+        captchaRef.current?.reset();
+        setCaptchaToken("");
+      }
     }
   };
 
@@ -447,7 +525,34 @@ export default function CareerPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              <form onSubmit={handleSubmit} className="p-6 space-y-5" noValidate>
+                {/* Honeypot — invisible to people; bots that fill it are ignored */}
+                <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                  <label>
+                    Website
+                    <input type="text" name="website" value={form.website} onChange={handleChange} tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+
+                {/* Position Field */}
+                <div>
+                  <div className="relative">
+                    <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <select
+                      name="position"
+                      value={form.position}
+                      onChange={handleChange}
+                      aria-label="Position applying for"
+                      className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition-all duration-200"
+                    >
+                      {jobs.map((job) => (
+                        <option key={job.id} value={job.title}>{job.title}</option>
+                      ))}
+                      <option value={GENERAL_POSITION}>Other / General application</option>
+                    </select>
+                  </div>
+                </div>
+
                 {/* Name Field */}
                 <div>
                   <div className="relative">
@@ -543,17 +648,29 @@ export default function CareerPage() {
                   </label>
                   <div className="relative">
                     <input
+                      ref={fileInputRef}
                       type="file"
                       name="file"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       aria-label="Upload resume (PDF, DOC or DOCX, max 5MB)"
                       onChange={handleChange}
-                      className="w-full py-2 px-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 transition-all cursor-pointer"
+                      className={`w-full py-2 px-3 border rounded-lg focus:outline-none focus:ring-2 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 transition-all cursor-pointer ${
+                        errors.file
+                          ? "border-red-400 focus:ring-red-200"
+                          : "border-slate-200 focus:ring-blue-200 focus:border-blue-400"
+                      }`}
                     />
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Accepted formats: PDF, DOC, DOCX (Max 5MB)
-                  </p>
+                  {errors.file ? (
+                    <p className="text-red-500 text-xs mt-1">{errors.file}</p>
+                  ) : (
+                    <p className="text-xs text-slate-500 mt-1">
+                      Accepted formats: PDF, DOC, DOCX (Max 5MB)
+                    </p>
+                  )}
                 </div>
+
+                <ReCaptcha ref={captchaRef} onChange={setCaptchaToken} />
 
                 {/* Submit Button */}
                 <button
@@ -581,6 +698,12 @@ export default function CareerPage() {
                   )}
                 </button>
 
+                {submitError && (
+                  <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3">
+                    <p className="text-red-700 text-sm text-center">{submitError}</p>
+                  </div>
+                )}
+
                 {/* Success Message */}
                 <AnimatePresence>
                   {submitSuccess && (
@@ -590,7 +713,7 @@ export default function CareerPage() {
                       exit={{ opacity: 0, y: -10 }}
                       className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"
                     >
-                      <p className="text-emerald-700 text-sm text-center">
+                      <p role="status" className="text-emerald-700 text-sm text-center">
                         ✓ Application submitted successfully! We'll get back to you soon.
                       </p>
                     </motion.div>

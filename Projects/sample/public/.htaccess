@@ -22,11 +22,13 @@ AddType application/manifest+json .webmanifest
   # ── Clean URLs → prerendered pages ─────────────────────────
   # /about is served from about.html (built with that page's title,
   # description, canonical and social tags). The React app takes over after load.
+  # Nested pages work too: /new-release/<slug> → new-release/<slug>.html.
+  # No "!-d" check: /new-release is both new-release.html and a folder of
+  # chamber pages, and must still serve the .html file.
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-  RewriteRule ^([a-z0-9-]+)/?$ $1.html [L]
+  RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)*)/?$ $1.html [L]
 </IfModule>
 
 # ── Unknown URLs → real 404 status (was a "soft 404": 200 + homepage) ──

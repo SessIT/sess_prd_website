@@ -6,6 +6,7 @@
  */
 
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { SectionHeader } from "./SharedUI";
 import {
   motion,
@@ -52,31 +53,31 @@ const slides = [
     id: 1,
     img: image1,
     accent: "#a78bfa",
-    url: "https://sesschennai.blogspot.com/2024/08/ensuring-safe-operation-of-test.html",
+    url: "/blog/safe-operation-of-test-chambers",
   },
   {
     id: 2,
     img: image2,
     accent: "#f472b6",
-    url: "https://sesschennai.blogspot.com/2024/08/www.html",
+    url: "/blog/test-chamber-maintenance-guidelines",
   },
   {
     id: 3,
     img: image3,
     accent: "#38bdf8",
-    url: "https://sesschennai.blogspot.com/2024/08/cutting-edge-solar-test-chamber-for.html",
+    url: "/blog/solar-test-chamber-for-isolator-testing",
   },
   {
     id: 4,
     img: image4,
     accent: "#34d399",
-    url: "https://sesschennai.blogspot.com/2024/08/service-planning-oem-vs-local-rewinding.html",
+    url: "/blog/oem-vs-local-rewinding-fan-motors",
   },
   {
     id: 5,
     img: image5,
     accent: "#fbbf24",
-    url: "https://sesschennai.blogspot.com/2024/08/expert-solutions-for-refrigerant.html",
+    url: "/blog/refrigerant-leakage-climatic-test-chambers",
   },
 ];
 
@@ -122,9 +123,11 @@ function CarouselCard({ slide, index, x, CARD_W, CARD_H, STEP, onCardClick, show
   );
   const cardY = useTransform(offset, [-2, -1, 0, 1, 2], [40, 14, 0, 14, 40]);
 
+  // Articles live on /blog now (T12/T13) — navigate in-app.
+  const navigate = useNavigate();
   const handleLearnMore = (e) => {
     e.stopPropagation();
-    window.open(slide.url || "#", "_blank", "noopener,noreferrer");
+    if (slide.url) navigate(slide.url);
   };
 
   return (

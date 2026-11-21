@@ -27,6 +27,7 @@ import prd10 from '../../assets/product/SESS_controllerdatalog_ProductPages.webp
 // Flowchart Image 
 import ChamberModelSelection from "../../assets/product/SESS_chambermodelselection_Common.webp";
 import heroBg from '../../assets/product/SESS_climatictestchamberbackground_ClimaticTestChamberPage.webp';
+import { CONTROLLER_SCREEN_ALTS } from '../../data/controllerScreens';
 // Product Data
 const climaticTestChamberProduct = {
   id: 'climatic-test-chamber',
@@ -915,7 +916,7 @@ function AutoPlayCarousel({ images, titles }) {
       <motion.img
         key={activeIndex}
         src={images[activeIndex]}
-        alt="Controller Preview"
+        alt={CONTROLLER_SCREEN_ALTS[activeIndex] || "SESS controller screen"}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.08 }}

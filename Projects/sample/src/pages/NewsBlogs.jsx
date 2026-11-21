@@ -1,20 +1,19 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import img1 from '../assets/clients/SESS_testchambersafeoperationblog_Common.webp';
 import img2 from '../assets/clients/SESS_testchambermaintenanceblog_Common.webp';
 import img3 from '../assets/clients/SESS_solartestchamberblog_Common.webp';
 import img4 from '../assets/clients/SESS_oemvslocalrewindingblog_Common.webp';
 import img5 from '../assets/clients/SESS_refrigerantleakageblog_Common.webp';
 
+// Articles now live on sess.co.in/blog (T12/T13), not Blogspot.
 const ITEMS = [
-  { image: img1, url: "https://sesschennai.blogspot.com/2024/08/ensuring-safe-operation-of-test.html", title: "Safe Operation of Test Chambers" },
-  { image: img2, url: "https://sesschennai.blogspot.com/2024/08/www.html", title: "SESS Test Chamber Maintenance: Key Service Guidelines" },
-  { image: img3, url: "https://sesschennai.blogspot.com/2024/08/cutting-edge-solar-test-chamber-for.html", title: "Cutting-Edge Solar Test Chamber for Isolator Testing" },
-  { image: img4, url: "https://sesschennai.blogspot.com/2024/08/service-planning-oem-vs-local-rewinding.html", title: "Service Planning: OEM vs. Local Rewinding for Test Chamber Fan Motors" },
-  { image: img5, url: "https://sesschennai.blogspot.com/2024/08/expert-solutions-for-refrigerant.html", title: "Expert Solutions for Refrigerant Leakage in Climatic Test Chambers" },
-  { image: img1, url: "https://sesschennai.blogspot.com/2024/08/ensuring-safe-operation-of-test.html", title: "Safe Operation of Test Chambers" },
-  { image: img2, url: "https://sesschennai.blogspot.com/2024/08/www.html", title: "SESS Test Chamber Maintenance: Key Service Guidelines" },
-  { image: img3, url: "https://sesschennai.blogspot.com/2024/08/cutting-edge-solar-test-chamber-for.html", title: "Cutting-Edge Solar Test Chamber for Isolator Testing" },
+  { image: img1, url: "/blog/safe-operation-of-test-chambers", title: "Safe Operation of Test Chambers" },
+  { image: img2, url: "/blog/test-chamber-maintenance-guidelines", title: "SESS Test Chamber Maintenance: Key Service Guidelines" },
+  { image: img3, url: "/blog/solar-test-chamber-for-isolator-testing", title: "Cutting-Edge Solar Test Chamber for Isolator Testing" },
+  { image: img4, url: "/blog/oem-vs-local-rewinding-fan-motors", title: "Service Planning: OEM vs. Local Rewinding for Test Chamber Fan Motors" },
+  { image: img5, url: "/blog/refrigerant-leakage-climatic-test-chambers", title: "Expert Solutions for Refrigerant Leakage in Climatic Test Chambers" },
 ];
 
 const GAP = 20;
@@ -238,9 +237,15 @@ const NewsBlogs = () => {
           >
             {Array.from({ length: total + visibleCount }).map((_, i) => {
               const item = getItem(i);
+              // Slides after the first `total` are visual copies so the loop
+              // never shows a gap. Hide them from screen readers and keyboard
+              // focus so each article is announced once.
+              const isClone = i >= total;
               return (
                 <div
                   key={i}
+                  aria-hidden={isClone || undefined}
+                  inert={isClone || undefined}
                   className="flex-shrink-0"
                   style={{ width: `calc((100% - ${GAP * (visibleCount - 1)}px) / ${visibleCount})` }}
                 >
@@ -257,10 +262,8 @@ const NewsBlogs = () => {
 
                   {/* Learn more button */}
                   <div className="mt-2.5">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      to={item.url}
                       className="flex items-center justify-center gap-2 w-full text-sm font-semibold px-4 py-2.5 rounded-xl text-cyan-700 bg-blue-50 border border-blue-100 hover:bg-cyan-500 hover:text-white hover:border-cyan-500 transition-all duration-200 group/btn"
                     >
                       Learn more<span className="sr-only">: {item.title}</span>
@@ -270,7 +273,7 @@ const NewsBlogs = () => {
                       >
                         <path d="M5 12h14M12 5l7 7-7 7" />
                       </svg>
-                    </a>
+                    </Link>
                   </div>
                 </div>
               );

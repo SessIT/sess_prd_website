@@ -2,7 +2,7 @@
 
 > Manufacturer of environmental test chambers in Chennai, India, since 2010. SESS designs, builds, installs and services climatic, thermal shock, thermal cycling, salt spray, battery, rain, dust, vibration, walk-in, tabletop and tensile test chambers, and provides LabVIEW/PLC automation and IT solutions.
 
-Contact: sales@sess.co.in · +91 75488 73688 (office) · Sales – TD: +91 94444 27748 · Iyyappanthangal, Chennai 600 122, Tamil Nadu, India.
+Contact: sales@sess.co.in · +91 75488 73688 (office) · Sales – TD: +91 94444 27748 · Iyyappanthangal, Chennai 600 056, Tamil Nadu, India.
 
 ## Products
 
@@ -19,6 +19,21 @@ Contact: sales@sess.co.in · +91 75488 73688 (office) · Sales – TD: +91 94444
 - [Tabletop Test Chamber](https://www.sess.co.in/tabletop-test-chamber): compact benchtop climatic chamber
 - [Tensile Test Chamber](https://www.sess.co.in/tensile-chamber): temperature chamber for universal testing machines (UTM)
 - [Flame Proof Hot Air Oven](https://www.sess.co.in/flame-proof-hot-air-oven): drying and heating for hazardous areas
+
+## New releases
+
+- [New Release overview](https://www.sess.co.in/new-release): recently launched SESS chambers
+- [Walk-in Natural Convection Test Chamber](https://www.sess.co.in/new-release/natural-convection-test-chamber): about 61 m³ still-air room for thermal testing of powered electronics (EV converters, AC–DC supplies, PCBs, controllers); ambient +5 °C to 50 °C
+- [Walk-in Insulator Test Chamber](https://www.sess.co.in/new-release/insulator-test-chamber): 20 m³ multi-stress chamber for polymeric insulators — climate, solar, rain and salt spray with HV leakage-current monitoring up to 50 kV; 5,000-hour programme basis referencing IEC TR 62730
+
+## Blog
+
+- [Blog overview](https://www.sess.co.in/blog): guides on operating, maintaining and servicing environmental test chambers
+- [Refrigerant leakage in climatic test chambers](https://www.sess.co.in/blog/refrigerant-leakage-climatic-test-chambers): SESS's 7-step leak-finding and recharge process
+- [OEM vs local rewinding for fan motors](https://www.sess.co.in/blog/oem-vs-local-rewinding-fan-motors): service turnaround vs quality, and keeping spares
+- [Solar test chamber for isolator testing](https://www.sess.co.in/blog/solar-test-chamber-for-isolator-testing): multi-stress chamber testing 6 isolators with leakage-current monitoring
+- [Test chamber maintenance guidelines](https://www.sess.co.in/blog/test-chamber-maintenance-guidelines): terminal torque, compressor oil, valve cycle limits, condenser cleaning
+- [Safe operation of test chambers](https://www.sess.co.in/blog/safe-operation-of-test-chambers): six operating safety rules
 
 ## Company and services
 

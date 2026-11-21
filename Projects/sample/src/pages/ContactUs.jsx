@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import emailjs from '@emailjs/browser';
 import { ReCaptcha, RECAPTCHA_ENABLED, captchaParams, CAPTCHA_REQUIRED_MESSAGE } from '../framework/ReCaptcha';
+import { submitLead } from '../framework/submitLead';
 
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -346,10 +347,6 @@ const Contact = () => {
   setFormStatus('submitting');
 
   try {
-    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-      throw new Error('EmailJS environment variables are missing');
-    }
-
     const emailData = {
       name: formData.name || 'Not specified',
       email: formData.email || 'Not specified',
@@ -358,12 +355,18 @@ const Contact = () => {
       ...captchaParams(captchaToken),
     };
 
-    await emailjs.send(
-      EMAILJS_SERVICE_ID,
-      EMAILJS_TEMPLATE_ID,
-      emailData,
-      EMAILJS_PUBLIC_KEY
-    );
+    // Email + Google Sheet row; succeeds if either works (T03).
+    await submitLead('Contact', () => {
+      if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+        throw new Error('EmailJS environment variables are missing');
+      }
+      return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, emailData, EMAILJS_PUBLIC_KEY);
+    }, {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      message: formData.message,
+    });
 
     captchaRef.current?.reset();
     setFormStatus('success');
@@ -566,7 +569,7 @@ const Contact = () => {
                       Door No 2/298, ANE Garden,<br />
                       Perumal kovil Street, Srinivasapuram,<br />
                       Paraniputhur post, Iyyappanthangal,<br />
-                      Chennai - 600 122.
+                      Chennai - 600 056.
                     </InfoItem>
 
                     <InfoItem
@@ -848,7 +851,7 @@ const Contact = () => {
               </div>
               <div>
                 <h3 className="text-base font-semibold text-gray-900">Our Location</h3>
-                <p className="text-xs text-gray-400">Iyyappanthangal, Chennai - 600 122</p>
+                <p className="text-xs text-gray-400">Iyyappanthangal, Chennai - 600 056</p>
               </div>
             </div>
             <div className="relative w-full" style={{ height: '420px' }}>

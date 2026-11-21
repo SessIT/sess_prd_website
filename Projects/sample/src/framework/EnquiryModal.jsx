@@ -5,6 +5,7 @@ import { FaTimes } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
 import emailjs from '@emailjs/browser';
 import { ReCaptcha, RECAPTCHA_ENABLED, captchaParams, CAPTCHA_REQUIRED_MESSAGE } from './ReCaptcha';
+import { submitLead } from './submitLead';
 
 const EMAILJS_SERVICE_ID =
   import.meta.env.VITE_EMAILJS_SERVICE_ID;
@@ -347,22 +348,32 @@ const EnquiryModal = ({ isOpen, onClose, prefillProduct = '' }) => {
       interested_in: formData.interested_in.join(', ') || 'Not specified',
     };
 
-    if (
-  !EMAILJS_SERVICE_ID ||
-  !EMAILJS_TEMPLATE_ID ||
-  !EMAILJS_PUBLIC_KEY
-) {
-  throw new Error(
-    'EmailJS environment variables are missing'
-  );
-}
-
-await emailjs.send(
-  EMAILJS_SERVICE_ID,
-  EMAILJS_TEMPLATE_ID,
-  { ...emailData, ...captchaParams(captchaToken) },
-  EMAILJS_PUBLIC_KEY
-);
+    // Email + Google Sheet row; succeeds if either works (T03).
+    await submitLead('Enquiry', () => {
+      if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+        throw new Error('EmailJS environment variables are missing');
+      }
+      return emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        { ...emailData, ...captchaParams(captchaToken) },
+        EMAILJS_PUBLIC_KEY
+      );
+    }, {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      company: formData.company,
+      country: formData.country,
+      state: formData.state,
+      city: formData.city,
+      website: formData.website,
+      role: selectedRole,
+      industry: selectedIndustry,
+      products: formData.segment.join(', '),
+      interestedIn: formData.interested_in.join(', '),
+      message: formData.message,
+    });
 
     setSubmitStatus('success');
 
