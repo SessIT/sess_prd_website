@@ -18,6 +18,8 @@ import { BLOG_INDEX } from './data/blogIndex';
 const Footer = lazy(() => import('./framework/Footer'));
 const ScrollToTop = lazy(() => import('./framework/ScrollToTop'));
 const PopupManager = lazy(() => import('./framework/Popmng'));
+// Welcome popup (IT services ad, Popmng.jsx): off for now. Set to true to show it again.
+const SHOW_WELCOME_POPUP = false;
 const WhatsAppWidget = lazy(() => import('./framework/WhatsAppWidget'));
 
 // Page Components (lazy-loaded for route-level code splitting)
@@ -185,7 +187,7 @@ function AppContent() {
             <Suspense fallback={null}>
               <Footer />
               <ScrollToTop />
-              <PopupManager />
+              {SHOW_WELCOME_POPUP && <PopupManager />}
               {/* On every page (T08) — was Home-only. */}
               <WhatsAppWidget />
             </Suspense>

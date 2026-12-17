@@ -337,12 +337,12 @@ const Header = () => {
                 alt="SESS"
                 width={295}
                 height={48}
-                className="h-9 sm:h-11 lg:h-12 w-auto max-w-full object-contain"
+                className="h-9 sm:h-11 lg:h-10 xl:h-12 w-auto max-w-full object-contain"
               />
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center space-x-1">
+            <div className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 ml-4 xl:ml-0">
               {navItems.map((item, index) => (
                 <div key={index} className="relative group"
                   onMouseEnter={() => item.dropdown && setActiveDropdown(index)}
@@ -350,7 +350,7 @@ const Header = () => {
                 >
                   {item.path ? (
                     <Link to={item.path}
-                      className="px-2.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium xl:whitespace-nowrap rounded-lg transition-colors duration-300 block"
+                      className="px-1.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition-colors duration-300 block"
                       style={{
                         // Active link: darker teal in light mode for WCAG AA contrast on white
                         color: location.pathname === item.path
@@ -365,7 +365,7 @@ const Header = () => {
                     </Link>
                   ) : (
                     <button
-                      className="px-2.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium xl:whitespace-nowrap flex items-center gap-1 rounded-lg transition-colors duration-300"
+                      className="px-1.5 xl:px-3 2xl:px-4 py-2 text-sm font-medium whitespace-nowrap flex items-center gap-1 rounded-lg transition-colors duration-300"
                       style={{
                         color: isDark ? "var(--text-body)" : "var(--color-neutral-700)",
                         fontFamily: "var(--font-body)",
@@ -503,7 +503,7 @@ const Header = () => {
                 whileHover={{ scale: 1.04, boxShadow: "0 10px 24px rgba(0,179,179,0.35)" }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => openEnquiry()}
-                className="ml-2 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                className="ml-2 inline-flex items-center gap-2 rounded-full px-4 xl:px-5 py-2 text-sm font-semibold text-white"
                 style={{
                   background: "linear-gradient(135deg, #00b3b3 0%, #2a56a6 100%)",
                   boxShadow: "0 6px 18px rgba(0,179,179,0.28)",
@@ -511,7 +511,7 @@ const Header = () => {
                   whiteSpace: "nowrap",
                 }}
               >
-                <FaFileInvoiceDollar style={{ fontSize: "13px" }} />
+                <FaFileInvoiceDollar className="hidden xl:inline" style={{ fontSize: "13px" }} />
                 Request Quote
               </motion.button>
             </div>

@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { SEO_CONFIG, BASE_URL, ORGANIZATION, resolveSeo } from './src/seo/seoConfig.js'
 
@@ -92,7 +93,7 @@ const withSeo = (html, pathname, extra = '') =>
 const HOME_LCP_IMAGE = /^assets\/SESS_batterytestchamberbanner_Homepage-[\w-]+\.webp$/
 const HOME_LCP_IMAGE_SM = /^assets\/SESS_batterytestchamberbanner_Homepage_mobile-[\w-]+\.webp$/
 // Must match HERO_SIZES in src/framework/HeroSlider.jsx
-const HOME_LCP_SIZES = '(max-width: 767px) calc(100vw - 4rem), 680px'
+const HOME_LCP_SIZES = '(max-width: 1023px) min(calc(100vw - 4rem), 640px), (min-width: 1536px) 860px, 680px'
 
 // ─────────────────────────────────────────────────────────
 // Homepage hero shell
@@ -104,8 +105,10 @@ const HOME_LCP_SIZES = '(max-width: 767px) calc(100vw - 4rem), 680px'
 // Markup mirrors slides[0] in src/framework/HeroSlider.jsx and the header
 // spacer in src/framework/Header.jsx — keep them in sync.
 // ─────────────────────────────────────────────────────────
+const HERO_TITLE = '&quot;Industrial-Grade Battery Validation Starts Here.&quot;'
+
 function heroShell(lcp, lcpSm) {
-  const minH = 'min-height:calc(100vh - 100px)'
+  const minH = 'min-height:var(--hero-h)' // defined in src/index.css
   const orb = (pos, bg, cls) =>
     `<div class="${cls}" style="position:absolute;${pos};width:288px;height:288px;border-radius:50%;filter:blur(48px);opacity:0.20;background:${bg}"></div>`
   // Hidden until the inline script after it runs, i.e. until the whole shell
@@ -120,22 +123,25 @@ function heroShell(lcp, lcpSm) {
             ${orb('top:2.5rem;right:5rem', 'var(--color-primary-200)', 'sess-orb-a')}
             ${orb('bottom:2.5rem;left:6rem', 'var(--color-secondary-100)', 'sess-orb-b')}
           </div>
-          <div class="relative z-10 flex flex-col md:flex-row items-center w-full max-w-[1760px] mx-auto">
-            <div class="w-full md:w-[45%] flex flex-col justify-center px-8 md:px-16 py-10 md:py-0 lg:pl-24">
-              <div>
-                <div class="flex items-center gap-3 mb-6">
+          <div class="sess-hero-row relative z-10 flex flex-col lg:flex-row items-center w-full max-w-[1760px] mx-auto">
+            <div class="w-full lg:w-[45%] flex flex-col justify-center px-8 sm:px-16 pt-6 sm:pt-8 pb-2 lg:py-0 lg:pl-24">
+              <div class="w-full max-w-[34rem] mx-auto lg:max-w-none">
+                <div class="flex items-center gap-3 mb-4 sm:mb-6">
                   <span class="min-w-0" style="font-family:var(--font-body);font-size:var(--text-sm);font-weight:var(--font-weight-semibold);letter-spacing:var(--tracking-wider);text-transform:uppercase;color:var(--color-primary-500)">Battery Test Chamber</span>
                   <div style="flex:1;height:1px;background:var(--color-neutral-300)"></div>
                 </div>
-                <h2 class="text-center mb-5" style="color:var(--color-neutral-900);font-family:var(--font-display);font-weight:var(--font-weight-bold);font-size:clamp(var(--text-2xl), 3vw, var(--text-3xl));line-height:var(--leading-tight)">"Industrial-Grade Battery Validation Starts Here."</h2>
-                <p class="text-center leading-relaxed mb-6 max-w-sm mx-auto" style="font-size:var(--text-sm);color:var(--color-neutral-500);line-height:var(--leading-relaxed)">Our chambers replicate real-world stress to ensure battery systems meet the highest safety and reliability standards.</p>
-                <div class="flex justify-center">
+                <h2 class="sess-hero-title text-center mb-3 sm:mb-5" style="color:var(--color-neutral-900);font-family:var(--font-display);font-weight:var(--font-weight-bold);font-size:clamp(var(--text-2xl), 3vw, var(--text-3xl));line-height:var(--leading-tight)">${HERO_TITLE}</h2>
+                <p class="sess-hero-desc text-center leading-relaxed mb-4 sm:mb-6 max-w-sm mx-auto" style="font-size:var(--text-sm);color:var(--color-neutral-500);line-height:var(--leading-relaxed)">Our chambers replicate real-world stress to ensure battery systems meet the highest safety and reliability standards.</p>
+                <ul class="sess-hero-specs" aria-label="Battery Test Chamber key features"><li>1000 L capacity</li><li>EUCAR Level 7</li><li>Auto safety shutdown</li></ul>
+                <div class="sess-hero-cta flex justify-center">
                   <a href="/battery-test-chamber" style="display:inline-flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-5);border-radius:var(--border-radius-full);background:var(--color-primary-700);color:var(--color-neutral-0);font-size:var(--text-xs);font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:var(--tracking-widest);text-decoration:none">Learn More<span class="sr-only"> about the Battery Test Chamber</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 448 512" fill="currentColor"><path d="M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z"/></svg></a>
                 </div>
               </div>
             </div>
-            <div class="w-full md:w-[55%] flex items-center justify-center px-8 py-10 md:py-0">
-              <img src="/${lcp}"${lcpSm ? ` srcset="/${lcpSm} 640w, /${lcp} 900w" sizes="${HOME_LCP_SIZES}"` : ''} alt="Battery Test Chamber" width="900" height="765" fetchpriority="high" decoding="sync" class="w-full h-auto max-w-lg xl:max-w-xl object-contain drop-shadow-xl" style="max-height:100vh" />
+            <div class="sess-hero-mediacol w-full lg:w-[55%] flex items-center justify-center px-8 lg:pl-20 lg:pr-4 pt-2 pb-16 lg:py-0">
+              <div class="sess-3d-wrap sess-hero-media w-full" data-m3d="battery">
+                <img src="/${lcp}"${lcpSm ? ` srcset="/${lcpSm} 640w, /${lcp} 900w" sizes="${HOME_LCP_SIZES}"` : ''} alt="Battery Test Chamber" width="900" height="765" fetchpriority="high" decoding="sync" class="w-full h-auto object-contain" style="max-height:100vh" />
+              </div>
             </div>
           </div>
         </div>
@@ -279,7 +285,8 @@ function seoPrerender() {
       if (!fs.existsSync(indexFile) || !bundle) return
       const html = fs.readFileSync(indexFile, 'utf8')
       const entryFiles = new Set()
-      const entry = Object.values(bundle).find((c) => c.type === 'chunk' && c.isEntry)
+      const entry = Object.values(bundle).find((c) => c.type === 'chunk' && c.isEntry && c.name !== 'heroIntro')
+      const introChunk = Object.values(bundle).find((c) => c.type === 'chunk' && c.isEntry && c.name === 'heroIntro')
       const collect = (c) => {
         if (!c || entryFiles.has(c.fileName)) return
         entryFiles.add(c.fileName)
@@ -295,10 +302,31 @@ function seoPrerender() {
         if (route === '/' && lcp) {
           const srcset = lcpSm ? ` imagesrcset="/${lcpSm} 640w, /${lcp} 900w" imagesizes="${HOME_LCP_SIZES}"` : ''
           tags.unshift(`<link rel="preload" as="image" href="/${lcp}"${srcset} fetchpriority="high" />`)
+          // The hero's 3D machine and carousel start right after the photo
+          // paints; fetch their code now, at low priority (after the photo),
+          // so it's already here then instead of being fetched only once React runs.
+          const seen = new Set(tags)
+          for (const mod of ['src/framework/Machine3D', 'src/framework/HeroSwiper']) {
+            for (const t of preloadTags(bundle, path.resolve(root, mod), entryFiles)) {
+              // JS only (their CSS loads with them), and only their own chunks: shared
+              // ones such as the Home page chunk keep their normal priority.
+              if (!t.startsWith('<link rel="modulepreload"') || seen.has(t) || !/\/assets\/(Machine3D|HeroSwiper|swiper)/i.test(t)) continue
+              seen.add(t)
+              tags.push(t.replace('<link rel="modulepreload"', '<link rel="modulepreload" fetchpriority="low"'))
+            }
+          }
         }
         const extra = tags.length ? '\n    ' + tags.join('\n    ') : ''
         let out = withSeo(html, seoPath, extra)
-        if (route === '/' && lcp) out = out.replace('<!--body:end--></div>', `<!--body:end--></div>\n    ${heroShell(lcp, lcpSm)}`)
+        if (route === '/' && lcp) {
+          // The 3D intro (src/framework/heroIntro.js): its own small script,
+          // so the machine starts turning without waiting for React. Module
+          // scripts don't block the page, and it waits for the photo to paint.
+          const intro = introChunk
+            ? [...introChunk.imports.map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`), `<script type="module" crossorigin src="/${introChunk.fileName}"></script>`].join('\n    ')
+            : ''
+          out = out.replace('<!--body:end--></div>', `<!--body:end--></div>\n    ${heroShell(lcp, lcpSm)}\n    ${intro}`)
+        }
         // Inline our own stylesheets (~25 KB gzipped): a render-blocking CSS
         // request cost a full round trip before first paint on mobile.
         out = out.replace(/<link rel="stylesheet"(?: crossorigin)? href="\/(assets\/[^"]+\.css)"\s*\/?>/g, (tag, f) =>
@@ -318,8 +346,25 @@ function seoPrerender() {
 }
 
 // https://vite.dev/config/
+// The homepage's 3D intro script (see seoPrerender): built as its own entry
+// so it doesn't wait for the main bundle. In dev it's added to the page here.
+const heroIntroDev = {
+  name: 'hero-intro-dev',
+  apply: 'serve',
+  transformIndexHtml: (html) => html.replace('</body>', '  <script type="module" src="/src/framework/heroIntro.js"></script>\n  </body>'),
+}
+
 export default defineConfig({
-  plugins: [react(), seoPrerender()],
+  plugins: [react(), seoPrerender(), heroIntroDev],
+
+  build: {
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        heroIntro: fileURLToPath(new URL('./src/framework/heroIntro.js', import.meta.url)),
+      },
+    },
+  },
 
   // Include PDF files as static assets (imported as URL strings)
   assetsInclude: ['**/*.pdf'],

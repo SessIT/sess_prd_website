@@ -286,6 +286,7 @@ const ProductsSection = () => {
   return (
     <section
       ref={setRefs}
+      data-products
       className="relative min-h-screen py-20 overflow-hidden"
       style={{ background: 'var(--surface-default)' }}
     >

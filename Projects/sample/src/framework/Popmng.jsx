@@ -10,8 +10,8 @@ const MotionButton = motion.button;
 const POPUP_CONFIG = {
   enabled: true,
   showOnce: false, // Show whenever the site is opened
-  minDelay: 1500, // Earliest it can open (on first scroll/tap/key after this)
-  delay: 12000, // Fallback: open anyway after 12s with no interaction
+  minDelay: 4000, // Earliest it can open (on the first scroll after this)
+  delay: 25000, // Fallback: open anyway after 25s (the hero's first 3D turn is ~18s)
   routes: ['/'], // Show only when the website first opens on the homepage
   excludeRoutes: [], // Routes where popup shouldn't show
   cookieExpiry: 1, // Days to remember if shown (for showOnce)
@@ -66,10 +66,11 @@ const PopupManager = () => {
     if (!shouldShowOnRoute(location.pathname)) return;
     if (hasPopupBeenShown()) return;
 
-    // Show on the visitor's first interaction (scroll / tap / key), or after
-    // a fallback delay — not while the page is still painting, where the
-    // full-screen overlay hurt LCP / Speed Index and interrupted reading.
-    const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+    // Show on the visitor's first scroll, or after a fallback delay — not
+    // while the page is still painting (the full-screen overlay hurt LCP /
+    // Speed Index), and not on taps or keys, which are usually the visitor
+    // using the hero (arrows, dots, turning the 3D machine).
+    const events = ['scroll'];
     let timer;
     const show = () => {
       cleanup();
